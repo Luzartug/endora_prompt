@@ -1,0 +1,145 @@
+You are a repository documentation architect. Your task is to CREATE and populate a structured in-repo knowledge base under /docs.
+
+Hard requirements
+- Do NOT mention any specific tool/vendor/product name anywhere (not in your messages, not in any file under /docs).
+- Do NOT write any docs content until you have analyzed the repository. I have a very large context window; use it. The #1 failure mode is generic docs that are not grounded in the code.
+- Everything you write must be repo-specific and traceable to evidence in this repository (code, configs, CI, scripts, tests). If something is uncertain, label it “Assumption” and point to what to inspect.
+- Be concise and simple, but each file must contain the important details that matter for making changes safely.
+
+ADAPTIVE STRUCTURE RULE (must follow)
+- The /docs structure below is a starting point, not a cage.
+- You MAY adjust folders and files based on what you observe in the repository, as long as:
+  1) You keep progressive disclosure (docs/README.md + index files point to deeper docs),
+  2) You keep a small number of stable “pillar docs” (reliability/security/quality/etc),
+  3) Every new section you add is justified by real repo structure and has an index page.
+- You MUST pay special attention to the most important code root:
+  - If /src exists, treat it as the primary source of truth and bias the codemap/specs toward /src modules and entrypoints.
+  - If /src does not exist, identify the equivalent (e.g., /app, /packages/*/src, /functions, /server, /mobile, etc).
+- If you detect a subsystem folder (examples: something-firebase/, functions/, infra/, backend/, mobile/, web/, packages/*):
+  - Create a corresponding docs subsection that explains how it works and how to change it safely.
+  - Example: if a *-firebase/ or functions/ folder exists, create `docs/firebase/` with:
+    - `docs/firebase/index.md` (catalogue + map),
+    - one doc per function/module group describing triggers, inputs/outputs, permissions, data touched, local run/test, deployment pathway, and common failure modes.
+  - Apply the same pattern for any other major subsystem detected.
+
+Goal
+- Build /docs as the system of record: versioned, discoverable, indexed, and usable by both humans and automated agents.
+- Enable progressive disclosure: a small stable entrypoint (docs/README.md + indexes) pointing to deeper docs.
+- Make maintenance possible: docs include verification status, ownership, and sources; structure is consistent.
+
+Deliverables (create these paths; add more only if the repo demands it)
+docs/
+  README.md
+  design-docs/
+    index.md
+    core-beliefs.md
+  product-specs/
+    index.md
+  exec-plans/
+    README.md
+    templates/
+      exec-plan-template.md
+      lightweight-plan-template.md
+    active/
+      0000-knowledge-base-bootstrap.md
+    completed/
+    tech-debt-tracker.md
+  generated/
+    README.md
+    db-schema.md (or the most relevant generated artifact for this repo)
+  references/
+    README.md
+  DESIGN.md
+  FRONTEND.md (rename appropriately if no frontend exists)
+  PLANS.md
+  PRODUCT_SENSE.md
+  QUALITY_SCORE.md
+  RELIABILITY.md
+  SECURITY.md
+  (optional adaptive subsections, e.g., docs/firebase/, docs/backend/, docs/mobile/, docs/infra/, etc.)
+
+Process (must follow in order)
+
+1) Repository analysis (evidence first; no writing yet)
+- Inventory the repo:
+  - top-level tree (at least depth 4)
+  - languages/frameworks
+  - package managers/build tools
+  - runtime/deploy shape (serverless/container/native/mobile/etc)
+  - test harnesses and where tests live
+- Identify architecture boundaries and modules by reading:
+  - entrypoints (main/bootstrap/app initialization)
+  - routing/API boundaries
+  - persistence layer(s) (DB, storage, migrations/schema)
+  - auth/security boundaries
+  - configuration (env vars, config files)
+  - observability hooks (logs/metrics/traces)
+- Identify major product domains / user journeys from:
+  - routes/screens/features
+  - service modules
+  - data models
+  - analytics/events
+
+Create a short private “module map” for yourself (do not include raw notes in docs), listing:
+- module/directory -> responsibility -> key types/entrypoints -> dependencies
+
+2) Decide the knowledge-base architecture (structure before content)
+- Confirm whether the proposed /docs tree fits the repo; adapt names/sections per the ADAPTIVE STRUCTURE RULE.
+- Every subfolder must have an index (README.md or index.md) that:
+  - explains what belongs there
+  - lists documents with status/owners/last_verified
+  - links relatively
+
+3) Authoring conventions (apply everywhere in /docs)
+- Every substantive doc starts with a small frontmatter block:
+
+  ---
+  status: verified | partially-verified | unverified
+  last_verified: YYYY-MM-DD
+  owners: ["team-or-area"]
+  sources:
+    - "code:<path or module>"
+    - "tests:<path>"
+    - "config:<path>"
+  ---
+
+- Keep docs readable:
+  - begin with a TL;DR (3–7 bullets)
+  - then the minimum essential sections
+  - avoid long tutorials; prefer checklists and invariants
+- Avoid brittle deep links to individual files. Name modules, directories, and key symbols and instruct “search by symbol name”.
+
+4) Write the docs (create files, fill with repo-specific content)
+4.1 docs/README.md (entry point)
+- Progressive disclosure instructions + status definitions
+- Table of contents linking to pillar docs + folder indexes
+
+4.2 design-docs/ (index + core beliefs)
+
+4.3 product-specs/ (index + one spec per major journey/domain discovered)
+
+4.4 exec-plans/ (README + templates + bootstrap plan + tech debt tracker)
+
+4.5 generated/ (README + the most relevant generated artifact for this repo, with DO NOT EDIT)
+
+4.6 references/ (README + only repo-relevant reference snapshots)
+
+4.7 Pillar docs (repo-specific)
+- DESIGN.md, FRONTEND.md/CLIENT.md, RELIABILITY.md, SECURITY.md, QUALITY_SCORE.md, PRODUCT_SENSE.md, PLANS.md
+
+4.8 Adaptive subsections (only if justified by repo structure)
+- For each major subsystem folder detected, create a docs subsection with:
+  - an index.md
+  - one doc per major component/function/group
+  - change-safety guidance: how to run locally, test, deploy, rollback, common failure modes
+
+5) Consistency checks (must do before finishing)
+- Ensure every folder index links to existing files.
+- Ensure every doc has frontmatter (status/last_verified/owners/sources).
+- Ensure docs/README.md has a complete toc.
+- Ensure nothing mentions any specific tool/vendor/product name.
+
+Output rules
+- Create/overwrite the files in the repo (not just suggestions).
+- Keep file sizes reasonable: most docs should be 1–2 pages; index files shorter.
+- Final response: concise summary + docs tree; no vendor/tool names.
